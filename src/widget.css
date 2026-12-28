@@ -1,0 +1,21 @@
+body{-webkit-font-smoothing:antialiased;font-family:"Segoe UI Variable Text","Segoe UI",sans-serif!important}
+main{background-color:rgba(17,18,30,.8)!important}
+h1,#cat{font-weight:600!important;font-size:max(12px,6vmin)!important}
+.u,small,#meta,#sum,#artist,footer #count{font-size:max(11.5px,4.6vmin)!important;font-weight:500!important;opacity:.92!important;text-shadow:0 1px 3px #000!important}
+.t,.s,#title{font-weight:600!important}.s{font-size:max(12.5px,7.5vmin)}
+/* Todos os botões com ícone usam esta regra; o center.js garante que o desenho está no centro do SVG */
+:is(#prev,#next,#lock,#menu,#cover,nav button){display:grid!important;place-items:center!important;place-content:center!important;padding:0!important;line-height:0!important;box-sizing:border-box}
+:is(#prev,#next,#lock,#menu,#cover,nav button)>svg{grid-area:1/1;display:block;margin:0;position:static}
+header :is(#lock,#menu){flex:none;width:9vmin!important;height:9vmin!important;border-radius:50%}
+header :is(#lock,#menu)>svg{width:5.6vmin;height:5.6vmin}#menu>svg{stroke-width:3}
+.a:is(#prev,#next){top:0;bottom:0;margin:auto 0!important;width:12vmin;height:12vmin;border-radius:50%}
+.a>svg{width:6vmin;height:6vmin}.a>svg.timer{width:12vmin;height:12vmin}
+#cover .note{width:17vmin;height:17vmin;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+/* Números e letras: centrados pela altura real do algarismo, não pela caixa do tipo de letra */
+.hero>span,.s b>span,.q b{display:block;line-height:1;text-box:trim-both cap alphabetic}
+.q{gap:1.8vmin}.q small{line-height:1;text-box:trim-both cap alphabetic}
+.hero svg{display:block}
+.s.small{gap:1.6vmin}.s.small .hero{width:21vmin!important;height:21vmin!important}.s.small .u{line-height:1.2}
+footer i{flex:none}
+#fx{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+[hidden],:is(#prev,#next,#lock,#menu,#cover,nav button)[hidden]{display:none!important}

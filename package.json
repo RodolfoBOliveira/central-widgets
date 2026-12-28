@@ -1,0 +1,19 @@
+{
+  "name": "central-widgets",
+  "productName": "Central Widgets",
+  "version": "1.0.0",
+  "description": "Widgets para o ambiente de trabalho do Windows",
+  "private": true,
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "check": "node test/check.js",
+    "test": "npm run check && python test/centering.py",
+    "package": "electron-packager . \"Central Widgets\" --platform=win32 --arch=x64 --asar --out=dist --overwrite --prune=true --ignore=\"^/(dist|test|build|\\.[^/]*|[^/]*\\.md)($|/)\"",
+    "installer": "npm run package && node build/installer.js"
+  },
+  "devDependencies": {
+    "@electron/packager": "18.4.4",
+    "electron": "38.2.0"
+  }
+}

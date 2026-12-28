@@ -1,0 +1,73 @@
+<!doctype html><meta charset="utf-8">
+<style>
+*{margin:0;box-sizing:border-box;user-select:none}
+html,body{height:100%;background:transparent;overflow:hidden;color:#fff;font-family:"Segoe UI Variable Display","Segoe UI",sans-serif}
+main{--c:#1a9fff;position:absolute;inset:3vmin;display:grid;grid-template-rows:auto 1fr auto;border-radius:9vmin;
+ background:rgba(18,20,34,.38);border:1px solid rgba(255,255,255,.18);overflow:hidden;-webkit-app-region:drag}
+main::before{content:"";position:absolute;left:10%;right:10%;bottom:-35%;height:70%;border-radius:50%;background:var(--c);filter:blur(14vmin);opacity:.42;transition:background .6s}
+header{display:flex;justify-content:flex-end;align-items:center;padding:5vmin 7vmin 0;font-size:6.5vmin;font-weight:300;z-index:1;text-shadow:0 1px 4px #0008}
+button{-webkit-app-region:no-drag;background:none;border:0;color:inherit;font:inherit;cursor:pointer;border-radius:5vmin}
+button:focus-visible{outline:2px solid #fff}
+#view{overflow:hidden;min-height:0;margin:0 14vmin;z-index:1}
+#track{display:flex;height:100%;transition:transform .3s cubic-bezier(.22,1,.36,1)}
+.s{flex:0 0 100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4vmin;font-size:7.5vmin;font-weight:600;
+ opacity:0;transform:scale(.7);transition:.25s;text-shadow:0 1px 6px #000a}
+.s.on{opacity:1;transform:none}
+.s img,.s b{width:34vmin;height:34vmin;transition:transform .3s cubic-bezier(.34,1.56,.64,1);filter:drop-shadow(0 3vmin 4vmin #0009)}
+.s b{display:grid;place-items:center;font-size:24vmin}
+.s:hover img,.s:hover b{transform:translateY(-2vmin) scale(1.1)}
+.a{position:absolute;top:50%;width:12vmin;height:12vmin;margin-top:-6vmin;z-index:2;display:grid;place-items:center}
+.timer{transform:rotate(-90deg)}
+.a circle{fill:none;stroke:var(--c);stroke-width:2.5;stroke-dasharray:101;stroke-dashoffset:101}
+.a:hover{background:#ffffff1f;border-radius:50%}
+.a:hover circle{animation:fill .6s linear infinite}
+@keyframes fill{to{stroke-dashoffset:0}}
+#prev{left:2vmin}#next{right:2vmin}
+footer{display:flex;justify-content:center;padding:0 0 2vmin;z-index:1}
+footer i{-webkit-app-region:no-drag;cursor:pointer;display:grid;place-items:center;min-width:4.4vmin;height:8vmin;padding:0 1vmin}
+footer i::after{content:"";width:2.4vmin;height:2.4vmin;border-radius:2vmin;background:#ffffff66;transition:width .25s,background .25s,box-shadow .25s}
+footer i:hover::after,footer i:focus-visible::after{width:4.8vmin;background:color-mix(in srgb,var(--d) 75%,transparent);box-shadow:0 0 2.5vmin var(--d)}
+footer i.on::after{width:7vmin;background:#fff}
+@media (prefers-reduced-motion:reduce){#track,.s{transition:none}}
+header{gap:4vmin}#lock{display:grid}
+header button{opacity:0;font-size:5.5vmin;transition:opacity .25s}main:hover header button{opacity:.55}header button:hover,header button:focus-visible{opacity:1!important}
+.locked #lock{opacity:.25;color:var(--c)}
+.locked main{-webkit-app-region:no-drag}
+main{-webkit-app-region:no-drag!important}
+header{-webkit-app-region:drag;min-height:13vmin;cursor:move}header button{-webkit-app-region:no-drag;cursor:pointer}
+.locked header{-webkit-app-region:no-drag;cursor:default}
+header{align-items:center;padding-top:2vmin}
+</style><link rel="stylesheet" href="widget.css">
+<main><header><button id="lock" title="Fixar"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path id="shackle"/></svg></button><button id="menu" title="Opções">⋯</button></header>
+<div id="view"><div id="track"></div></div><footer></footer>
+<button class="a" id="prev" title="Anterior"></button><button class="a" id="next" title="Seguinte"></button></main>
+<script src="center.js"></script>
+<script>
+const $=s=>document.querySelector(s);let items=[],i=0,timer,locked=false;
+function setLocked(v){locked=v;clearInterval(timer);document.body.classList.toggle('locked',v);
+ $('#shackle').setAttribute('d',v?'M8 11V8a4 4 0 0 1 8 0v3':'M8 11V8a4 4 0 0 1 8-1');$('#lock').title=v?'Desafixar':'Fixar'}
+api.locked().then(setLocked);
+api.state().then(s=>{const t={pt:['Opções','Anterior','Seguinte','Nada para mostrar'],en:['Options','Previous','Next','Nothing to show'],es:['Opciones','Anterior','Siguiente','Nada que mostrar'],fr:['Options','Précédent','Suivant','Rien à afficher']}[s.lang];
+ $('#menu').title=t[0];$('#prev').title=t[1];$('#next').title=t[2];document.documentElement.lang=s.lang;document.body.dataset.empty=t[3];const e=$('#track > div');if(e)e.textContent=t[3]});
+api.onLock(setLocked);$('#lock').onclick=()=>api.toggleLock();
+for(const id of ['prev','next'])$('#'+id).insertAdjacentHTML('afterbegin','<svg class="timer" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16"/></svg>');
+function go(n){if(!items.length)return;i=(n+items.length)%items.length;
+ $('#track').style.transform=`translateX(${-100*i}%)`;$('main').style.setProperty('--c',items[i].color);
+ document.querySelectorAll('.s').forEach((e,k)=>{e.classList.toggle('on',k===i);e.tabIndex=k===i?0:-1});
+ document.querySelectorAll('footer i').forEach((e,k)=>e.classList.toggle('on',k===i))}
+for(const [id,step] of [['prev',-1],['next',1]]){const b=$('#'+id);let last=0;
+ const stop=()=>clearInterval(timer);
+ const start=()=>{stop();b.querySelector('circle').getAnimations().forEach(a=>a.currentTime=0);
+  timer=setInterval(()=>{last=Date.now();go(i+step)},600)};
+ b.onmouseenter=start;b.onmouseleave=stop;
+ b.onclick=()=>{if(Date.now()-last>300)go(i+step);if(b.matches(':hover'))start()}}
+onkeydown=e=>{if(e.key==='ArrowLeft')go(i-1);if(e.key==='ArrowRight')go(i+1)};
+$('#menu').onclick=()=>api.menu();
+api.list().then(l=>{items=l;
+ if(!l.length){$('#track').innerHTML=`<div class="s on">${document.body.dataset.empty||'Nada para mostrar'}</div>`;return}
+ for(const x of l){const b=document.createElement('button');b.className='s';
+  b.innerHTML=x.icon?`<img src="${x.icon}" alt="">`:`<b><span>${x.name[0]}</span></b>`;const nm=document.createElement('span');nm.className='nm';nm.textContent=x.name;b.append(nm);b.onclick=()=>api.open(x.url);
+  const im=b.querySelector('img');if(im)im.onerror=()=>{const t=document.createElement('b');t.innerHTML='<span></span>';t.firstChild.textContent=x.name[0];im.replaceWith(t)};
+  $('#track').append(b);const d=document.createElement('i'),n=$('footer').children.length;d.style.setProperty('--d',x.color);d.title=x.name;d.tabIndex=0;d.onclick=()=>go(n);d.onkeydown=e=>{if(e.key==='Enter')go(n)};$('footer').append(d)}
+ go(0)});
+</script>

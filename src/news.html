@@ -1,0 +1,70 @@
+<!doctype html><meta charset="utf-8">
+<style>
+*{margin:0;box-sizing:border-box;user-select:none}
+html,body{height:100%;background:transparent;overflow:hidden;color:#fff;font-family:"Segoe UI Variable Display","Segoe UI",sans-serif}
+main{--c:#38bdf8;position:absolute;inset:3vmin;border-radius:9vmin;overflow:hidden;background:rgba(14,16,28,.72);border:1px solid #ffffff2e;-webkit-app-region:drag}
+.locked main{-webkit-app-region:no-drag}
+#img{position:absolute;left:0;right:0;top:0;height:40%;background:center/cover}
+#shade{position:absolute;left:0;right:0;top:0;height:40%;background:linear-gradient(#0006,#0000 40%,#0e101c)}
+button{-webkit-app-region:no-drag;background:none;border:0;color:inherit;font:inherit;cursor:pointer}
+header{position:absolute;top:5vmin;left:6vmin;right:5vmin;display:flex;align-items:center;gap:2vmin}
+#cat{margin-right:auto;font-size:4.6vmin;font-weight:600;padding:1vmin 3.5vmin;border-radius:9vmin;background:var(--c);color:#0b0d18}
+header button{opacity:0;width:8vmin;height:8vmin;border-radius:50%;font-size:5.5vmin;display:grid;place-items:center;background:#0008;transition:.2s}main:hover header button{opacity:.8}.locked #lock{color:var(--c)}
+#story{position:absolute;left:6vmin;right:6vmin;top:40%;bottom:14vmin;overflow:hidden;text-align:left;display:flex;flex-direction:column;justify-content:flex-start;gap:2vmin}
+#title,#sum{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;flex:none}
+#title{-webkit-line-clamp:3;font-size:5.4vmin;font-weight:650;line-height:1.22}
+#story:hover #title{text-decoration:underline;text-decoration-color:var(--c)}
+#meta{font-size:3.4vmin;opacity:.6}#sum{-webkit-line-clamp:5;font-size:3.9vmin;line-height:1.42;opacity:.85}
+footer{position:absolute;bottom:2.5vmin;left:5vmin;right:5vmin;display:flex;align-items:center;justify-content:space-between;font-size:4.4vmin}
+footer button{width:10vmin;height:10vmin;border-radius:50%;font-size:8vmin;line-height:1}footer button:hover{background:#ffffff24}
+main{-webkit-app-region:no-drag!important}
+header{-webkit-app-region:drag;min-height:13vmin;cursor:move}header button{-webkit-app-region:no-drag;cursor:pointer}
+.locked header{-webkit-app-region:no-drag;cursor:default}
+header{top:0;left:0;right:0;height:17vmin;padding:0 5vmin 0 6vmin;z-index:3}
+footer{z-index:3}footer button{display:grid;place-items:center;padding:0;background:#ffffff14}footer svg{width:5vmin;height:5vmin;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+</style><link rel="stylesheet" href="widget.css">
+<main><div id="img"></div><div id="shade"></div>
+<header><span id="cat">…</span><button id="lock"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="3"/><path id="shackle"/></svg></button><button id="menu">⋯</button></header>
+<button id="story"><span id="title"></span><span id="meta"></span><span id="sum"></span></button>
+<footer><button id="prev"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span id="count"></span><button id="next"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></footer></main>
+<script src="center.js"></script>
+<script>
+const $=s=>document.querySelector(s);let items=[],i=0,auto=false,timer;
+const setLocked=v=>{document.body.classList.toggle('locked',v);$('#shackle').setAttribute('d',v?'M8 11V8a4 4 0 0 1 8 0v3':'M8 11V8a4 4 0 0 1 8-1')};
+api.locked().then(setLocked);api.onLock(setLocked);$('#lock').onclick=()=>api.toggleLock();$('#menu').onclick=()=>api.menu();
+const text=(n,q)=>(n.querySelector(q)?.textContent||'').trim();
+const SPORT=/desporto|futebol|\bsports?\b|football|soccer|benfica|sporting|fc porto|são silvestre|maratona|premier league|champions league|\bnba\b|ténis|tennis/i;
+const isSport=n=>SPORT.test([text(n,'title'),...[...n.querySelectorAll('category')].map(c=>c.textContent||c.getAttribute('term'))].join(' '))||/\/(desporto|sports?|football)\//i.test(text(n,'link')||n.querySelector('link')?.getAttribute('href')||'');
+// ordem: pt, en, es, fr
+const LI={pt:0,en:1,es:2,fr:3};let li=0;
+const W={'Mundo':['Mundo','World','Mundo','Monde'],'Alertas':['Alertas','Alerts','Alertas','Alertes'],'Tecnologia':['Tecnologia','Technology','Tecnología','Technologie'],'Jogos':['Jogos','Games','Juegos','Jeux'],'Cibersegurança':['Cibersegurança','Cybersecurity','Ciberseguridad','Cybersécurité'],'IA':['IA','AI','IA','IA'],'Minhas':['Minhas','Mine','Mías','Les miennes'],
+news:['Notícias','News','Noticias','Actualités'],none:['Sem notícias para mostrar','No news to show','No hay noticias','Aucune actualité'],check:['Verifica a ligação ou as categorias','Check your connection or categories','Revisa la conexión o las categorías','Vérifiez la connexion ou les catégories'],now:['agora','now','ahora','maintenant'],d:['d','d','d','j']};
+const tr=k=>W[k]?.[li]||k;
+function parse(f){const x=new DOMParser().parseFromString(f.xml.trim(),'text/xml');
+ return [...x.querySelectorAll('item,entry')].filter(n=>!isSport(n)).slice(0,4).map(n=>{
+  const t=new DOMParser().parseFromString(text(n,'title'),'text/html').body.textContent;
+  const link=text(n,'link')||(n.querySelector('link[rel=alternate]')||n.querySelector('link'))?.getAttribute('href');
+  const media=[...n.getElementsByTagName('*')].find(e=>/^(enclosure|media:content|media:thumbnail)$/.test(e.nodeName)&&e.getAttribute('url'));
+  const img=media?.getAttribute('url')||(n.textContent.match(/<img[^>]+src=["'](https:[^"']+)/)||[])[1];
+  const raw=text(n,'description')||text(n,'summary')||text(n,'content')||n.getElementsByTagName('content:encoded')[0]?.textContent||'';
+  const d=new DOMParser().parseFromString(raw.replace(/<\/p>/g,' </p>'),'text/html').body.textContent.replace(/\s+/g,' ').trim();
+  const sum=d.length>320?d.slice(0,d.lastIndexOf(' ',320))+'…':d;
+  return {t,sum,link,img,cat:f.cat,source:f.source,color:f.color,date:Date.parse(text(n,'pubDate')||text(n,'published')||text(n,'updated'))||0}})}
+function show(n){if(!items.length)return;i=(n+items.length)%items.length;const a=items[i],h=Math.round((Date.now()-a.date)/36e5);
+ $('main').style.setProperty('--c',a.color);$('#cat').textContent=tr(a.cat);$('#title').textContent=a.t;$('#sum').textContent=a.sum;
+ $('#meta').textContent=a.source+(a.date?' · '+(h<1?tr('now'):h<24?h+' h':Math.round(h/24)+' '+tr('d')):'');
+ $('#img').style.backgroundImage=a.img?`url(${JSON.stringify(a.img)})`:`radial-gradient(circle at 70% 20%,${a.color}66,transparent 65%)`;
+ $('#count').textContent=(i+1)+' / '+items.length;clearTimeout(timer);if(auto&&!$('main').matches(':hover'))timer=setTimeout(()=>show(i+1),15000)}
+$('#prev').onclick=()=>show(i-1);$('#next').onclick=()=>show(i+1);$('#story').onclick=()=>items[i]&&api.article(items[i].link);
+$('main').onmouseenter=()=>clearTimeout(timer);$('main').onmouseleave=()=>show(i);
+async function load(){li=LI[(await api.state()).lang]||0;const r=await api.news();auto=r.auto;
+ const all=r.feeds.flatMap(parse).filter(a=>a.t&&a.link&&!r.block.some(w=>(a.t+' '+a.sum).toLowerCase().includes(w))).sort((a,b)=>b.date-a.date);
+ // alertas das últimas 72 h aparecem primeiro
+ const hot=a=>a.cat==='Alertas'&&Date.now()-a.date<2592e5;
+ // no máximo 16: até 2 alertas, depois alterna o internacional com o resto
+ const alerts=all.filter(hot).slice(0,2),world=all.filter(a=>a.cat==='Mundo').slice(0,8),rest=all.filter(a=>a.cat!=='Mundo'&&!alerts.includes(a));
+ items=[...alerts];for(let n=0;items.length<16&&(n<world.length||n<rest.length);n++){if(world[n])items.push(world[n]);if(rest[n])items.push(rest[n])}
+ items=items.slice(0,16);
+ if(items.length)show(0);else{$('#cat').textContent=tr('news');$('#title').textContent=tr('none');$('#sum').textContent='';$('#meta').textContent=tr('check')}}
+load();setInterval(load,9e5);
+</script>

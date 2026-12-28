@@ -1,0 +1,102 @@
+<!doctype html><meta charset="utf-8">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;user-select:none;min-width:0}
+html,body{height:100%;background:transparent;overflow:hidden;color:#fff;font:500 14px/1.3 "Segoe UI Variable Text","Segoe UI",sans-serif}
+#app{position:absolute;inset:6px;display:flex;flex-direction:column;background:#111118;border:1px solid #ffffff24;border-radius:22px;overflow:hidden}
+button,input{font:inherit;color:inherit;border:0;background:none}button{cursor:pointer}:focus-visible{outline:2px solid #0a84ff;outline-offset:-2px}
+header{display:grid;grid-template-columns:80px 1fr 80px;align-items:center;padding:14px 10px 8px}header b{text-align:center;font-size:16px;font-weight:600;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}header button{color:#409cff;text-align:left;white-space:nowrap}
+main{flex:1;overflow-y:auto;overflow-x:hidden;padding:4px 14px 16px;animation:in .22s ease-out}@keyframes in{from{opacity:0;transform:translateX(12px)}}main::-webkit-scrollbar{width:0}
+h2{font-size:12px;font-weight:600;color:#a1a1ab;margin:16px 12px 6px}
+.g{background:#1f1f29;border-radius:14px;overflow:hidden}
+.c{display:flex;align-items:center;gap:12px;min-height:46px;padding:8px 12px;width:100%;text-align:left}.c+.c,.c+.col,.col+.c,.col+.col{border-top:1px solid #ffffff14}button.c:hover{background:#ffffff0d}
+.l{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.v{color:#a1a1ab;white-space:nowrap}
+.col{display:block;padding:10px 12px}
+.ic{flex:none;width:30px;height:30px;border-radius:8px;display:grid;place-items:center}.ic svg{width:19px;height:19px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.ic img{width:22px;height:22px}
+.sw{flex:none;width:44px;height:26px;border-radius:26px;background:#ffffff2b;padding:2px;transition:.2s;cursor:pointer}.sw:after{content:"";display:block;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}.sw[aria-checked=true]{background:#30d158}.sw[aria-checked=true]:after{transform:translateX(18px)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:#ffffff17;border-radius:10px;padding:2px;margin-top:8px}.seg button{padding:6px 0;letter-spacing:-.01em;border-radius:8px;font-size:12px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.seg .on{background:#63636e}
+.dots{display:flex;justify-content:space-between;margin-top:8px}.dots button{width:28px;height:28px;border-radius:50%;border:2px solid transparent;font-size:11px}.dots .on{border-color:#fff}
+input[type=range]{width:100%;margin-top:8px;accent-color:#0a84ff}
+input[type=text]{width:100%;padding:12px;user-select:text}
+.cal{padding:8px 10px;border-top:1px solid #ffffff14}.month{display:flex;justify-content:space-between;align-items:center;text-transform:capitalize}.month button{width:32px;height:30px;font-size:20px;color:#409cff}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;gap:2px;margin-top:4px}.days small{color:#a1a1ab;font-size:11px}
+.days button{height:32px;border-radius:50%}.days button:hover:enabled{background:#ffffff17}.days .today{color:#409cff;font-weight:700}.days .sel{background:#0a84ff!important;color:#fff}button:disabled{opacity:.3;cursor:default}
+.add{width:100%;padding:12px;background:#0a84ff;font-weight:600}
+.gl{display:block;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.v{display:grid;place-items:center}.c>button:not(.sw){flex:none;display:grid;place-items:center;width:28px;height:28px}.month button{display:grid;place-items:center}header button{display:flex;align-items:center;gap:2px}.dots button{display:grid;place-items:center}
+.c input.nm{padding:0;display:block;font-weight:600;border-radius:4px}.l small{color:#a1a1ab;font-size:12px}
+.f{display:flex;align-items:center;padding-left:12px;border-bottom:1px solid #ffffff14}.f span{width:84px;flex:none;color:#a1a1ab}
+.days button,.dots button,.ic{display:grid;place-items:center;padding:0}.days button span,.dots button span{display:block;text-box:trim-both cap alphabetic}
+.gl,.ic svg{display:block}.sp{display:flex;justify-content:space-between}.col.v{white-space:normal;display:block}
+</style><div id="app"></div>
+<script src="center.js"></script><script src="preact.js"></script>
+<script>
+const {html,render,useState,useEffect}=htmPreact;
+const LG=['en','es','fr'];
+const D={'Nova máquina':['New machine','Nueva máquina','Nouvelle machine'],'Nome':['Name','Nombre','Nom'],'Endereço':['Address','Dirección','Adresse'],'Dar um nome':['Add a name','Poner un nombre','Donner un nom'],'Remover':['Remove','Quitar','Supprimer'],'Máquinas (toca no nome para mudar)':['Machines (tap a name to change it)','Máquinas (toca el nombre para cambiarlo)','Machines (touchez un nom pour le modifier)'],'Efeitos animados':['Animated effects','Efectos animados','Effets animés'],'Speedtest da Ookla':['Ookla Speedtest','Speedtest de Ookla','Speedtest d’Ookla'],'Ao ligar, aceitas a licença e a privacidade da Ookla (speedtest.net/about).':['By enabling, you accept Ookla’s licence and privacy terms (speedtest.net/about).','Al activar, aceptas la licencia y privacidad de Ookla (speedtest.net/about).','En activant, vous acceptez la licence et la confidentialité d’Ookla (speedtest.net/about).'],'Novo evento':['New event','Nuevo evento','Nouvel événement'],'Título':['Title','Título','Titre'],'Adicionar':['Add','Añadir','Ajouter'],'Widgets':['Widgets','Widgets','Widgets'],'Jogos':['Games','Juegos','Jeux'],'Streaming':['Streaming','Streaming','Streaming'],'Spotify':['Spotify','Spotify','Spotify'],'Notícias':['News','Noticias','Actualités'],'Agenda':['Schedule','Agenda','Agenda'],'PC':['PC','PC','PC'],'Home lab':['Home lab','Home lab','Home lab'],'Jogos grátis':['Free games','Juegos gratis','Jeux gratuits'],'Meteorologia':['Weather','Tiempo','Météo'],
+'Geral':['General','General','Général'],'Voltar':['Back','Atrás','Retour'],'Mostrar':['Show','Mostrar','Afficher'],'Fixar posição':['Lock position','Fijar posición','Verrouiller'],'Aspeto':['Appearance','Aspecto','Apparence'],'Tamanho':['Size','Tamaño','Taille'],'Mini':['Mini','Mini','Mini'],'Pequeno':['Small','Peque','Petit'],'Médio':['Medium','Medio','Moyen'],'Grande':['Large','Grande','Grand'],'Opacidade':['Opacity','Opacidad','Opacité'],'Cor':['Colour','Color','Couleur'],
+'Sempre visível':['Always on top','Siempre visible','Toujours visible'],'Iniciar com o Windows':['Start with Windows','Iniciar con Windows','Lancer avec Windows'],'Idioma':['Language','Idioma','Langue'],'Pasta de ícones':['Icon folder','Carpeta de iconos','Dossier d’icônes'],'Sair':['Quit','Salir','Quitter'],
+'Itens (arrasta para ordenar)':['Items (drag to reorder)','Elementos (arrastra para ordenar)','Éléments (glisser pour trier)'],'Passar sozinho':['Auto-advance','Avance automático','Défilement auto'],'Categorias':['Categories','Categorías','Catégories'],'Esconder palavras':['Hide words','Ocultar palabras','Masquer des mots'],'Feeds RSS':['RSS feeds','Feeds RSS','Flux RSS'],
+'Alertas':['Alerts','Alertas','Alertes'],'Mundo':['World','Mundo','Monde'],'Tecnologia':['Technology','Tecnología','Technologie'],'Cibersegurança':['Cybersecurity','Ciberseguridad','Cybersécurité'],'IA':['AI','IA','IA'],'Minhas':['Mine','Mías','Les miennes'],
+'Opções':['Options','Opciones','Options'],'Entradas':['Entries','Entradas','Entrées'],'Máximo':['Maximum','Máximo','Maximum'],'Métricas':['Metrics','Métricas','Mesures'],'Rede':['Network','Red','Réseau'],'Atualizar (segundos)':['Refresh (seconds)','Actualizar (segundos)','Actualiser (secondes)'],'Avisar quando cai':['Notify when down','Avisar si cae','Alerter si hors ligne'],'Loja':['Store','Tienda','Boutique'],'Todas':['All','Todas','Toutes'],'Unidade':['Unit','Unidad','Unité'],'Dias':['Days','Días','Jours'],'Cidade':['City','Ciudad','Ville']};
+const svg=p=>`<svg viewBox="0 0 24 24">${p}</svg>`;
+const ICON={games:['#5e5ce6',svg('<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v3M5.500 12.500h3M16 12h.01M18 14h.01"/>')],stream:['#ff453a',svg('<path d="M8 5l11 7-11 7z"/>')],music:['#30d158',svg('<path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/>')],news:['#ff9f0a',svg('<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/>')],agenda:['#ff375f',svg('<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/>')],pc:['#0a84ff',svg('<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>')],lab:['#8e8e93',svg('<rect x="4" y="4" width="16" height="7" rx="2"/><rect x="4" y="13" width="16" height="7" rx="2"/><path d="M8 7.500h.01M8 16.500h.01"/>')],free:['#bf5af2',svg('<rect x="4" y="10" width="16" height="10" rx="2"/><path d="M3 10h18M12 10v10M12 10c-6 0-5-6 0-2 5-4 6 2 0 2"/>')],weather:['#32ade6',svg('<path d="M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.500 1.500A3.300 3.300 0 0 0 7 18z"/>')]};
+const Icon=({k})=>html`<span class="ic" style=${{background:ICON[k][0]}} dangerouslySetInnerHTML=${{__html:ICON[k][1]}}></span>`;
+const Sw=({on,set,label})=>html`<button class="sw" role="switch" aria-label=${label} aria-checked=${on?'true':'false'} onClick=${e=>{e.stopPropagation();set(!on)}}></button>`;
+// Título + calendário próprio (não abre janelas do sistema, por isso o menu não fecha)
+function AddEvent({lang,T,add}){const today=new Date(new Date().setHours(0,0,0,0));
+ const [title,setTitle]=useState(''),[day,setDay]=useState(today.getTime()),[m,setM]=useState(0);
+ const first=new Date(today.getFullYear(),today.getMonth()+m,1),y=first.getFullYear(),mo=first.getMonth();
+ const blanks=(first.getDay()+6)%7,count=new Date(y,mo+1,0).getDate();
+ const save=()=>{if(!title.trim())return;add({title:title.trim(),date:day});setTitle('')};
+ return html`<h2>${T('Novo evento')}</h2><div class="g">
+  <input type="text" aria-label=${T('Título')} placeholder=${T('Título')} value=${title} onInput=${e=>setTitle(e.target.value)} onKeyDown=${e=>e.key==='Enter'&&save()}/>
+  <div class="cal"><div class="month"><button aria-label="‹" onClick=${()=>setM(m-1)}>${X(LEFT)}</button><b>${first.toLocaleDateString(lang,{month:'long',year:'numeric'})}</b><button aria-label="›" onClick=${()=>setM(m+1)}>${X(RIGHT)}</button></div>
+  <div class="days">${[0,1,2,3,4,5,6].map(i=>html`<small>${new Date(2024,0,1+i).toLocaleDateString(lang,{weekday:'narrow'})}</small>`)}
+  ${Array.from({length:blanks},()=>html`<span></span>`)}${Array.from({length:count},(_,i)=>{const t=new Date(y,mo,i+1).getTime();return html`<button class=${(t===day?'sel ':'')+(t===today.getTime()?'today':'')} disabled=${t<today.getTime()} onClick=${()=>setDay(t)}><span>${i+1}</span></button>`})}</div></div>
+  <button class="add" disabled=${!title.trim()} onClick=${save}>${T('Adicionar')} · ${new Date(day).toLocaleDateString(lang,{day:'numeric',month:'short'})}</button></div>`}
+// Nome escolhido por ti + endereço
+function AddHost({T,add}){const [name,setName]=useState(''),[addr,setAddr]=useState('');const ok=/^[a-z0-9][a-z0-9.\-]*(:\d{1,5})?$/i.test(addr.trim());
+ const save=()=>{if(!ok)return;add({name,addr:addr.trim()});setName('');setAddr('')},key=e=>e.key==='Enter'&&save();
+ return html`<h2>${T('Nova máquina')}</h2><div class="g"><label class="f"><span>${T('Nome')}</span><input type="text" maxlength="30" value=${name} onInput=${e=>setName(e.target.value)} onKeyDown=${key}/></label>
+  <label class="f"><span>${T('Endereço')}</span><input type="text" value=${addr} onInput=${e=>setAddr(e.target.value)} onKeyDown=${key}/></label>
+  <button class="add" disabled=${!ok} onClick=${save}>${T('Adicionar')}</button></div>`}
+const X=(d)=>html`<svg class="gl" viewBox="0 0 24 24"><path d=${d}/></svg>`;
+const LEFT='M15.5 5l-7 7 7 7',RIGHT='M8.5 5l7 7-7 7',CLOSE='M7 7l10 10M17 7L7 17',GRIP='M5 8h14M5 12h14M5 16h14';
+function App(){const [s,setS]=useState(null),[page,go]=useState(location.hash.slice(1));
+ const load=()=>api.state().then(setS);useEffect(()=>{load()},[]);if(!s)return null;
+ const T=t=>s.lang==='pt'?t:(D[t]?.[LG.indexOf(s.lang)]||t);
+ const set=async(key,v)=>{await api.set(key,v);load()};
+ const Row=(text,right,icon)=>html`<div class="c">${icon}<span class="l">${text}</span>${right}</div>`;
+ const Toggle=(text,on,f)=>Row(text,html`<${Sw} label=${text} on=${on} set=${f}/>`);
+ const Seg=(text,opts,val,f)=>html`<div class="col">${text}<div class="seg">${opts.map(([v,n])=>html`<button class=${v===val?'on':''} title=${n} onClick=${()=>f(v)}>${n}</button>`)}</div></div>`;
+ const Group=(title,...rows)=>html`${title&&html`<h2>${T(title)}</h2>`}<div class="g">${rows}</div>`;
+ const Field=(hint,f)=>html`<input type="text" placeholder=${hint+'  ↵'} onKeyDown=${e=>{if(e.key==='Enter'&&e.target.value.trim()){f(e.target.value.trim());e.target.value=''}}}/>`;
+ const Del=(text,f)=>Row(text,html`<button style=${{color:'#ff453a'}} onClick=${f}>${X(CLOSE)}</button>`);
+ const Range=(text,val,f)=>html`<div class="col"><div class="sp"><span>${text}</span><span class="v">${val}%</span></div><input type="range" min="25" max="100" step="5" value=${val} onChange=${e=>f(+e.target.value)}/></div>`;
+ const sizes=s.sizes.map(n=>[n,T(n)]);
+ const Head=(title,back)=>html`<header>${back?html`<button onClick=${()=>go('')}>${X(LEFT)}${T('Voltar')}</button>`:html`<span></span>`}<b>${title}</b><span></span></header>`;
+ if(!page)return html`${Head(T('Widgets'))}<main key="home">
+  ${Group('',...Object.keys(s.names).map(k=>html`<div class="c" role="button" tabindex="0" style=${{cursor:'pointer'}} onClick=${()=>go(k)} onKeyDown=${e=>e.key==='Enter'&&go(k)}><${Icon} k=${k}/><span class="l">${T(s.names[k])}</span><${Sw} label=${T(s.names[k])} on=${s.show[k]} set=${v=>set(['show',k],v)}/><span class="v">${X(RIGHT)}</span></div>`))}
+  ${Group('Geral',Seg(T('Tamanho'),sizes,s.size,v=>set(['size'],v)),Range(T('Opacidade'),s.opacity,v=>set(['opacity'],v)),Toggle(T('Sempre visível'),s.top,v=>set(['top'],v)),Toggle(T('Iniciar com o Windows'),s.login,v=>set(['login'],v)),
+   Seg(T('Idioma'),[['pt','PT'],['en','EN'],['es','ES'],['fr','FR']],s.lang,v=>set(['lang'],v)),
+   html`<button class="c" onClick=${()=>api.set(['folder'])}>${T('Pasta de ícones')}</button><button class="c" style=${{color:'#ff453a'}} onClick=${()=>api.set(['quit'])}>${T('Sair')}</button>`)}</main>`;
+ const k=page,w=s.w[k],W=(p,v)=>set(['w',k,p],v);
+ const move=(from,to)=>{if(!from||from===to)return;const n=s.found[k].map(x=>x.name),i=n.indexOf(to);n.splice(n.indexOf(from),1);n.splice(i,0,from);set(['order',k],n)};
+ let extra=null;
+ if(k==='games'||k==='stream')extra=Group('Itens (arrasta para ordenar)',...(s.found[k]||[]).map(x=>html`<div key=${x.name} class="c" draggable="true" style=${{cursor:'grab'}} onDragStart=${e=>e.dataTransfer.setData('text',x.name)} onDragOver=${e=>e.preventDefault()} onDrop=${e=>{e.preventDefault();move(e.dataTransfer.getData('text'),x.name)}}><span class="v">${X(GRIP)}</span><span class="ic">${x.icon?html`<img src=${x.icon} draggable="false" alt=""/>`:x.name[0]}</span><span class="l">${x.name}</span><${Sw} label=${x.name} on=${!s.hidden.includes(x.name)} set=${v=>set(['item',k,x.name],v)}/></div>`));
+ if(k==='news')extra=html`${Group('Opções',Toggle(T('Passar sozinho'),s.newsAuto,v=>set(['auto'],v)))}${Group('Categorias',...s.cats.map(c=>Toggle(T(c),!s.newsOff.includes(c),v=>set(['cat',k,c],v))))}
+   ${Group('Esconder palavras',...s.block.map(b=>Del(b,()=>set(['delWord'],b))),Field('',v=>set(['addWord'],v)))}${Group('Feeds RSS',...s.feeds.map(f=>Del(f,()=>set(['delFeed'],f))),Field('https://',v=>set(['addFeed'],v)))}`;
+ if(k==='agenda')extra=html`${Group('Entradas',...s.agenda.map((a,i)=>Del(a.title+' · '+new Date(a.date).toLocaleDateString(s.lang==='en'?'en-GB':s.lang,{day:'numeric',month:'short',year:'numeric'}),()=>set(['agendaDel'],i))))}<${AddEvent} lang=${s.lang} T=${T} add=${v=>set(['agendaAdd'],v)}/>${Group('Opções',Seg(T('Máximo'),[[3,'3'],[5,'5'],[8,'8']],w.max||8,v=>W('max',v)))}`;
+ if(k==='pc')extra=Group('Opções',Toggle(T('Speedtest da Ookla'),!!w.ookla,v=>W('ookla',v)),html`<div class="col v">${T('Ao ligar, aceitas a licença e a privacidade da Ookla (speedtest.net/about).')}</div>`,Seg(T('Atualizar (segundos)'),[[1,'1'],[2,'2'],[5,'5'],[10,'10']],w.every||2,v=>W('every',v)));
+ if(k==='lab')extra=html`${s.hosts.length?Group('Máquinas (toca no nome para mudar)',...s.hosts.map(h=>{const addr=h.split('=').pop(),n=h.includes('=')?h.split('=')[0]:'';
+   return html`<div class="c" key=${addr}><span class="l"><input class="nm" type="text" maxlength="30" aria-label=${T('Nome')} placeholder=${T('Dar um nome')} value=${n} onKeyDown=${e=>e.key==='Enter'&&e.target.blur()} onBlur=${e=>e.target.value.trim()!==n&&set(['hostName','lab',addr],e.target.value)}/><small>${addr}</small></span><button aria-label=${T('Remover')} style=${{color:'#ff453a'}} onClick=${()=>set(['hostDel'],h)}>${X(CLOSE)}</button></div>`})):''}
+   <${AddHost} T=${T} add=${v=>set(['hostAdd'],v)}/>
+   ${Group('Opções',Seg(T('Atualizar (segundos)'),[[10,'10'],[30,'30'],[60,'60']],w.every||30,v=>W('every',v)),Toggle(T('Avisar quando cai'),w.notify!==false,v=>W('notify',v)))}`;
+ if(k==='weather')extra=html`${Group('Cidade',Field(s.city||T('Cidade'),v=>set(['city'],v)))}${Group('Opções',Toggle(T('Efeitos animados'),w.fx!==false,v=>W('fx',v)),Seg(T('Unidade'),[['c','°C'],['f','°F']],w.unit||'c',v=>W('unit',v)),Seg(T('Dias'),[[1,'1'],[4,'4'],[7,'7']],w.days||4,v=>W('days',v)))}`;
+ return html`${Head(T(s.names[k]),true)}<main key=${k}>${Group('',Toggle(T('Mostrar'),s.show[k],v=>set(['show',k],v)),Toggle(T('Fixar posição'),s.lock[k],v=>set(['lock',k],v)))}
+  ${Group('Aspeto',Seg(T('Tamanho'),[['',T('Geral')],...sizes],w.size||'',v=>W('size',v)),Range(T('Opacidade'),w.opacity||s.opacity,v=>W('opacity',v)),
+   !['music','lab','weather'].includes(k)&&html`<div class="col">${T('Cor')}<div class="dots">${['','#0a84ff','#30d158','#ff9f0a','#ff453a','#ff375f','#bf5af2','#64d2ff'].map(c=>html`<button class=${(w.color||'')===c?'on':''} aria-label=${c||'Auto'} style=${{background:c||'#ffffff22'}} onClick=${()=>W('color',c)}>${c?'':html`<span>A</span>`}</button>`)}</div></div>`)}
+  ${extra}</main>`}
+render(html`<${App}/>`,document.getElementById('app'));
+onkeydown=e=>{if(e.key==='Escape')close()};
+</script>

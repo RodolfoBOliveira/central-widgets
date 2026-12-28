@@ -1,0 +1,60 @@
+<!doctype html><meta charset="utf-8">
+<style>
+*{margin:0;box-sizing:border-box;user-select:none}
+html,body{height:100%;background:transparent;overflow:hidden;color:#fff;font-family:"Segoe UI Variable Display","Segoe UI",sans-serif}
+main{position:absolute;inset:3vmin;border-radius:9vmin;overflow:hidden;background:rgba(14,22,20,.55);border:1px solid #ffffff2e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.5vmin;padding:6vmin 14vmin;-webkit-app-region:drag}
+.locked main{-webkit-app-region:no-drag}
+#bg{position:absolute;inset:-15%;background:center/cover;filter:blur(12vmin) saturate(1.6);opacity:.55;transition:background-image .5s}
+main>*:not(#bg):not(header){position:relative}
+header{position:absolute;top:4vmin;right:6vmin;left:6vmin;display:flex;justify-content:flex-end;gap:4vmin;z-index:2}
+button{-webkit-app-region:no-drag;background:none;border:0;color:inherit;font:inherit;cursor:pointer}
+header button{opacity:0;font-size:5.5vmin;transition:.25s}main:hover header button{opacity:.6}header button:hover{opacity:1!important}.locked #lock{color:#1ed760}header button{display:grid;place-items:center;width:8vmin;height:8vmin;padding:0;border-radius:50%}header button:hover{background:#ffffff1f}
+#cover{width:38vmin;height:38vmin;border-radius:5vmin;background:#ffffff14 center/cover;box-shadow:0 3vmin 8vmin #0008;display:grid;place-items:center;font-size:14vmin;transition:transform .4s}
+.paused #cover{transform:scale(.9)}
+h1,p{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 5px #000a}h1{font-size:6.8vmin}p{font-size:5vmin;opacity:.75}
+#bar{width:100%;height:1.3vmin;border-radius:2vmin;background:#ffffff30;overflow:hidden}#fill{height:100%;width:0;background:#1ed760;transition:width .5s linear}
+nav{display:flex;align-items:center;gap:6vmin}
+nav button{padding:0;width:17vmin;height:17vmin;border-radius:50%;display:grid;place-items:center;transition:.2s}nav button:hover{background:#ffffff24;transform:scale(1.1)}
+#toggle{width:18vmin!important;height:18vmin!important;background:#1ed760!important;color:#07130c}
+svg.i{width:13vmin;height:13vmin;fill:currentColor}#toggle svg.i{width:9vmin;height:9vmin}
+#vol{position:absolute!important;right:3.5vmin;top:24%;bottom:14%;display:flex;flex-direction:column;align-items:center;gap:2vmin;-webkit-app-region:no-drag}
+#vol input{flex:1;min-height:0;width:7vmin;writing-mode:vertical-lr;direction:rtl;appearance:none;background:none;cursor:pointer}
+#vol input::-webkit-slider-runnable-track{width:1.6vmin;border-radius:2vmin;margin:0 auto;background:linear-gradient(to top,#1ed760 var(--v,50%),#ffffff30 var(--v,50%))}
+#vol input::-webkit-slider-thumb{appearance:none;width:4.4vmin;height:4.4vmin;border-radius:50%;background:#fff;margin-left:-1.4vmin;box-shadow:0 1px 4px #0008}
+#vol svg{width:6vmin;height:6vmin;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.75}
+#vol[hidden]{display:none}
+main{-webkit-app-region:no-drag!important}
+header{-webkit-app-region:drag;min-height:13vmin;cursor:move}header button{-webkit-app-region:no-drag;cursor:pointer}
+.locked header{-webkit-app-region:no-drag;cursor:default}
+header{top:0;left:0;right:0;height:15vmin;align-items:center;padding:0 6vmin}
+</style><link rel="stylesheet" href="widget.css">
+<main><div id="bg"></div>
+<header><button id="lock" title="Lock"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="3"/><path id="shackle"/></svg></button><button id="menu">⋯</button></header>
+<div id="vol" hidden><input type="range" min="0" max="100" aria-label="Volume Spotify"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM17 9a4 4 0 0 1 0 6"/></svg></div>
+<button id="cover" title="Spotify"><svg class="note" viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></button>
+<h1 id="title">Spotify</h1><p id="artist"></p>
+<div id="bar"><div id="fill"></div></div>
+<nav><button data-c="prev"><svg class="i" viewBox="0 0 24 24"><path d="M5 5h2v14H5zM19 5v14L8 12z"/></svg></button>
+<button data-c="toggle" id="toggle"><svg class="i" data-center="12 12" viewBox="0 0 24 24"><path id="pp" d="M8 5l12 7-12 7z"/></svg></button>
+<button data-c="next"><svg class="i" viewBox="0 0 24 24"><path d="M17 5h2v14h-2zM5 5l11 7-11 7z"/></svg></button></nav></main>
+<script src="center.js"></script>
+<script>
+const $=s=>document.querySelector(s);let art='';
+const setLocked=v=>{document.body.classList.toggle('locked',v);$('#shackle').setAttribute('d',v?'M8 11V8a4 4 0 0 1 8 0v3':'M8 11V8a4 4 0 0 1 8-1')};
+api.locked().then(setLocked);api.onLock(setLocked);$('#lock').onclick=()=>api.toggleLock();$('#menu').onclick=()=>api.menu();
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>api.media(b.dataset.c));
+$('#cover').onclick=()=>api.open('spotify:');
+const range=$('#vol input');let touched=0,sent=0,later;
+const paint=v=>range.style.setProperty('--v',v+'%');
+const send=()=>{sent=Date.now();api.media('vol:'+range.value)};
+range.oninput=()=>{touched=Date.now();paint(range.value);clearTimeout(later);if(Date.now()-sent>120)send();else later=setTimeout(send,120)};
+api.onSong(s=>{
+ $('#vol').hidden=!(s.vol>=0);if(s.vol>=0&&Date.now()-touched>1500){range.value=s.vol;paint(s.vol)}
+ $('#title').textContent=s.title||'Spotify';$('#artist').textContent=s.title?s.artist:'▶ Spotify';
+ $('#pp').setAttribute('d',s.playing?'M6.5 5h4v14h-4zM13.5 5h4v14h-4z':'M8 5l12 7-12 7z');
+ document.body.classList.toggle('paused',!s.playing);
+ $('#fill').style.width=s.len?Math.min(100,100*s.pos/s.len)+'%':'0';
+ if((s.art||'')!==art){art=s.art||'';const u=art?`url(data:image/jpeg;base64,${art})`:'';
+  $('#cover').style.backgroundImage=$('#bg').style.backgroundImage=u;$('#cover svg').style.display=art?'none':''}
+});
+</script>
