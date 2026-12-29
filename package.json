@@ -1,7 +1,7 @@
 {
   "name": "central-widgets",
   "productName": "Central Widgets",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Widgets para o ambiente de trabalho do Windows",
   "private": true,
   "main": "src/main.js",
