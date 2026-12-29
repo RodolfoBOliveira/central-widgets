@@ -1,3 +1,4 @@
 const {contextBridge,ipcRenderer}=require('electron');
 contextBridge.exposeInMainWorld('api',{list:()=>ipcRenderer.invoke('list'),open:u=>ipcRenderer.send('open',u),media:c=>ipcRenderer.send('media',c),onSong:f=>ipcRenderer.on('song',(_,s)=>f(s)),news:()=>ipcRenderer.invoke('news'),article:u=>ipcRenderer.send('article',u),data:()=>ipcRenderer.invoke('data'),giveaway:u=>ipcRenderer.send('giveaway',u),speed:()=>ipcRenderer.invoke('speed'),menu:()=>ipcRenderer.send('menu'),locked:()=>ipcRenderer.invoke('locked'),toggleLock:()=>ipcRenderer.send('toggleLock'),onLock:f=>ipcRenderer.on('lock',(_,v)=>f(v)),
- state:()=>ipcRenderer.invoke('state'),set:(k,v)=>ipcRenderer.invoke('set',k,v)});
+ state:()=>ipcRenderer.invoke('state'),set:(k,v)=>ipcRenderer.invoke('set',k,v),
+ bakery:(op,arg)=>ipcRenderer.invoke('bakery',op,arg),bakeryView:open=>ipcRenderer.send('bakeryView',open),onShown:f=>ipcRenderer.on('shown',()=>f())});

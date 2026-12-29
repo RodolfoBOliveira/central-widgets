@@ -1,0 +1,194 @@
+<!doctype html><meta charset="utf-8">
+<style>
+*{margin:0;box-sizing:border-box;user-select:none}
+html,body{height:100%;background:transparent;overflow:hidden;color:#fff6ea;font-family:"Segoe UI Variable Text","Segoe UI",sans-serif}
+main{--amber:#ffb454;--ok:#7ddb8f;--miss:#ff9d7a;position:absolute;inset:3vmin;border-radius:9vmin;overflow:hidden;border:1px solid #ffffff2e;display:flex;flex-direction:column;background-image:radial-gradient(90% 60% at 50% 34%,#c4623a38,transparent)}
+button{background:none;border:0;color:inherit;font:inherit;padding:0;cursor:pointer}button:disabled{cursor:default}
+svg{display:block;fill:none}
+b,span.n{font-weight:600}
+/* Cabeçalho: também é por aqui que se move o cartão */
+header{flex:none;display:flex;align-items:center;gap:2vmin;height:14vmin;padding:0 5vmin 0 6vmin;z-index:3;-webkit-app-region:drag;cursor:move}
+header button{-webkit-app-region:no-drag}.locked header{-webkit-app-region:no-drag;cursor:default}
+h1{margin-right:auto;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#level{flex:none;width:10vmin;height:10vmin;border-radius:50%;display:grid;place-items:center;font-size:max(12px,5vmin);font-weight:700;background:radial-gradient(closest-side,#2b1c1c 76%,transparent 79%),conic-gradient(var(--amber) calc(var(--v,0)*1%),#ffffff30 0)}#level span{display:block;line-height:1;text-box:trim-both cap alphabetic}
+#fast{font-size:max(12px,4.4vmin);font-weight:600;color:var(--amber)}
+header button{flex:none;display:grid;place-items:center;width:9vmin;height:9vmin;border-radius:50%;opacity:0;transition:opacity .2s}main:hover header button{opacity:.7}header button:hover{opacity:1!important;background:#ffffff1f}.locked #lock{color:var(--amber)}
+/* Os botões ficam sempre no sítio, por cima do título, sem lhe tirar espaço; escondê-los com display impediria o rato de lá chegar pela zona de arrastar */
+#tools{position:relative;flex:none;width:0;height:9vmin}#tools>div{position:absolute;right:0;display:flex;gap:2vmin}main:hover :is(h1,#fast){visibility:hidden}
+#fold svg{width:5.6vmin;height:5.6vmin}
+.coins{display:flex;align-items:center;gap:1.6vmin;font-size:max(13px,5.8vmin);font-weight:700}.coins svg{width:6.4vmin;height:6.4vmin}
+/* Forno */
+#oven{position:relative;flex:1;min-height:0;display:grid;place-items:center;cursor:pointer;width:100%}
+#art{grid-area:1/1;width:47vmin;height:47vmin;margin:-8vmin 0 0;overflow:visible}
+#ring{display:none}
+.fire{opacity:0;transition:opacity .8s}.baking .fire{opacity:.85}
+.steam path{opacity:0}
+#in,#out{opacity:0;transition:opacity .3s}.baking #in,.ready #out{opacity:1}.ready:not(.baking) #in{opacity:0}
+#out{transform-box:fill-box;transform-origin:50% 100%}
+#badge{position:absolute;left:calc(50% + 14vmin);bottom:5vmin;width:10vmin;height:10vmin;border-radius:50%;background:#2f9e4d;color:#fff;display:none;place-items:center;box-shadow:0 1vmin 2.5vmin #0007}#badge svg{width:7vmin;height:7vmin}.ready #badge{display:grid}
+#status{flex:none;height:8vmin;display:flex;gap:1.6vmin;align-items:center;justify-content:center;font-size:max(13px,5.6vmin);font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ready #status{color:var(--ok)}#status svg{width:1.15em;height:1.15em}#status .miss{color:var(--miss)}
+/* Fila */
+#queue{flex:none;display:flex;justify-content:center;align-items:center;gap:1.8vmin;height:14vmin;margin-top:1vmin}
+.slot{position:relative;width:12.5vmin;height:12.5vmin;border-radius:4.5vmin;background:#ffffff14;border:max(1px,.5vmin) solid #ffffff26;display:grid;place-items:center;overflow:hidden}
+.slot svg{width:9.6vmin;height:9.6vmin}.slot.empty{background:none;border-style:dashed;border-color:#ffffff40}.slot.wait svg{opacity:.5}.slot.done{border-color:var(--ok);background:#7ddb8f2b;cursor:pointer}
+.slot i{position:absolute;left:0;bottom:0;height:1.8vmin;width:100%;background:var(--amber);transform-origin:0 0}
+/* Melhorias: desenho em cima, preço em baixo; o fundo enche à medida das moedas */
+.buy{position:relative;overflow:hidden;width:17vmin;height:14vmin;border-radius:4.5vmin;border:max(1px,.5vmin) solid #ffffff33;display:grid;justify-items:center;align-content:center;gap:.6vmin;font-size:max(12px,4.4vmin);font-weight:600;line-height:1;cursor:default}
+.buy>*{position:relative}.buy>i{position:absolute;inset:0 auto 0 0;background:#ffb45433}.buy>svg{width:6.4vmin;height:6.4vmin}.buy span{display:flex;align-items:center;gap:.6vmin}.buy span svg{width:4.2vmin;height:4.2vmin}.buy:not(.can)>svg{opacity:.75}.buy.can{border-color:var(--amber);cursor:pointer}.buy.can:hover{background:#ffb45433}
+/* Despensa */
+#stock{flex:none;display:flex;justify-content:center;gap:6vmin;height:8vmin;margin-top:1.6vmin;font-size:max(13px,5.4vmin)}
+#stock div,.needs{display:flex;align-items:center;gap:1.2vmin}#stock svg{width:7vmin;height:7vmin}
+/* Produtos */
+#products{flex:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2.6vmin;padding:0 5vmin;margin-top:1.5vmin}
+.product{display:grid;grid-template-rows:auto auto;gap:1.2vmin;align-content:center;justify-items:center;height:17.5vmin;border-radius:5vmin;background:#fff0dc1f;border:max(1px,.5vmin) solid #ffe0b84d;box-shadow:0 1vmin 2.5vmin #0004;transition:background .15s,transform .15s}
+.product b{font-size:max(12.5px,5.2vmin);line-height:1.1;white-space:nowrap}
+.product .all{display:flex}.product .row{display:flex;align-items:center;gap:1.8vmin;font-size:max(12px,4.6vmin);font-weight:600;line-height:1.1;white-space:nowrap}.product .needs{gap:0}.product svg+svg,.needs+.needs{margin-left:-1.3vmin}.product svg{width:4.9vmin;height:4.9vmin}
+.product:enabled:hover{background:#fff0dc38}.product:enabled:active,#main:enabled:active{transform:scale(.97)}
+.product:disabled{background:none;border-color:#ffffff24;box-shadow:none;color:#fff6eab0}.product .miss{color:var(--miss)}
+/* Receita por comprar: o fundo enche à medida das moedas */
+.product.locked{position:relative;overflow:hidden;background:none;border-style:dashed}.locked>i{position:absolute;inset:0 auto 0 0;background:#ffb45433}.product.locked>:not(i){position:relative}.product.locked .all{opacity:.75}.product.locked .needs{gap:.8vmin}.product.locked:enabled{border-style:solid;border-color:var(--amber)}.product.locked:enabled:hover{background:#ffb45433}
+/* Encomenda: quem pede, o que falta e o que paga */
+#order{flex:none;display:flex;align-items:center;gap:1.6vmin;height:16vmin;margin:2.6vmin 5vmin 0;padding:0 2vmin;border-radius:5vmin;background:#00000038;font-size:max(12px,4.8vmin);font-weight:600}
+#order.none{justify-content:center;background:none;border:max(1px,.5vmin) dashed #ffffff24;color:#fff6eab0}
+#order>svg{flex:none;width:11vmin;height:11vmin}#order .want{flex:1;display:flex;justify-content:center;gap:1.8vmin}#order .want span{display:flex;align-items:center;gap:.8vmin}#order .want svg{width:7vmin;height:7vmin}#order .want .ok{color:var(--ok)}
+#order .give{flex:none;display:grid;justify-items:center;align-content:center;height:12vmin;padding:0 1.8vmin;border-radius:3.6vmin;line-height:1.1;background:#ffffff14;font-size:max(12px,4.4vmin);font-weight:700}#order .give:disabled{color:#fff6eac0}#order .give:enabled{background:#2f9e4d;color:#fff}#order .give:enabled:hover{background:#38b259}
+#order .give span{display:flex;align-items:center;gap:.8vmin}#order .give svg{width:4.8vmin;height:4.8vmin}
+#order .no{flex:none;display:grid;place-items:center;width:5.5vmin;height:9vmin;opacity:.55}#order .no:hover{opacity:1}#order .no svg{width:5vmin;height:5vmin}
+/* Botão principal: recolher ou vender */
+#main{flex:none;display:flex;align-items:center;justify-content:center;gap:2vmin;height:13vmin;margin:2.6vmin 5vmin 5vmin;border-radius:5vmin;font-size:max(13px,5.6vmin);font-weight:700;background:linear-gradient(#ffc574,#f39a3c);color:#33180a;box-shadow:0 1.2vmin 3vmin #0005;transition:transform .15s,filter .15s}
+#main:enabled:hover{filter:brightness(1.07)}#main svg{width:6.6vmin;height:6.6vmin}#main:disabled{background:#ffffff14;color:#fff6ea99;box-shadow:none}
+#main .g{display:flex;align-items:center;gap:.8vmin}
+/* Vista compacta: só o forno, o anel e o tempo. Depende da forma da janela, para acompanhar sempre o seu tamanho */
+@media (min-aspect-ratio:9/10){
+ header{position:absolute;inset:0 0 auto;height:18vmin}header>*,#queue,#stock,#products,#order,#main{display:none!important}
+ #art{width:76vmin;height:76vmin;margin:-7vmin 0 0}
+ #ring{display:block;grid-area:1/1;width:86vmin;height:86vmin;border-radius:50%;background:conic-gradient(var(--amber) calc(var(--v,0)*1%),#ffffff24 0);-webkit-mask:radial-gradient(closest-side,transparent 94.5%,#000 95.5%)}
+ .ready #ring{background:var(--ok)}
+ #status{position:absolute;left:50%;bottom:4vmin;transform:translateX(-50%);height:auto;padding:1.6vmin 5vmin;border-radius:9vmin;background:#241510f2;border:1px solid #ffffff2e;font-size:max(12.5px,9.5vmin);line-height:1.25}
+ #badge{left:calc(50% + 21vmin);bottom:24vmin;width:17vmin;height:17vmin}#badge svg{width:12vmin;height:12vmin}
+}
+</style><link rel="stylesheet" href="widget.css">
+<main><header><div id="level"></div><h1>Migalha</h1><span id="fast" hidden></span>
+<div id="tools"><div><button id="lock"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="3"/><path id="shackle"/></svg></button><button id="menu"></button>
+<button id="fold"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></button></div></div><div class="coins" id="coins"></div></header>
+<div id="oven"><div id="ring"></div>
+<svg id="art" viewBox="0 0 120 120" data-center="60 60">
+ <defs><linearGradient id="dome" x1=".2" y1="0" x2=".8" y2="1"><stop stop-color="#fbe9d0"/><stop offset=".55" stop-color="#ecc9a0"/><stop offset="1" stop-color="#cf9a6c"/></linearGradient>
+ <linearGradient id="wood" x2="0" y2="1"><stop stop-color="#a56a41"/><stop offset="1" stop-color="#7a4a2c"/></linearGradient>
+ <radialGradient id="glow" cx=".5" cy=".85" r=".8"><stop stop-color="#ffe08a"/><stop offset=".4" stop-color="#ff9a3c"/><stop offset="1" stop-color="#c23c12" stop-opacity="0"/></radialGradient>
+ <radialGradient id="halo"><stop stop-color="#ffa53c" stop-opacity=".55"/><stop offset="1" stop-color="#ffa53c" stop-opacity="0"/></radialGradient></defs>
+ <ellipse cx="60" cy="109" rx="50" ry="5" fill="#00000055"/>
+ <g class="steam" stroke="#fff4e6" stroke-width="3" stroke-linecap="round"><path d="M77 9c-3-3 3-5 0-9"/><path d="M83 7c-3-3 3-5 0-9"/><path d="M89 9c-3-3 3-5 0-9"/></g>
+ <rect x="76" y="17" width="14" height="26" fill="#c06a45"/><rect x="73" y="13" width="20" height="7" rx="3.500" fill="#96492b"/>
+ <path d="M14 88V68c0-27 19-44 46-44s46 17 46 44v20z" fill="url(#dome)"/>
+ <path d="M23 62c2-14 11-24 24-28" stroke="#fffaf0" stroke-opacity=".75" stroke-width="4" stroke-linecap="round"/>
+ <path d="M34 88V69a26 26 0 0 1 52 0v19z" fill="#2a1310"/>
+ <path class="fire" d="M34 88V69a26 26 0 0 1 52 0v19z" fill="url(#glow)"/>
+ <g id="in"></g>
+ <path d="M34 88V69a26 26 0 0 1 52 0v19" stroke="#c4623a" stroke-width="9"/><path d="M34 88V69a26 26 0 0 1 52 0v19" stroke="#8f4024" stroke-width="9" stroke-dasharray="1.300 8.670" stroke-dashoffset="-4"/>
+ <rect x="16" y="92" width="88" height="17" rx="5" fill="url(#wood)"/><path d="M45 97v8M75 97v8" stroke="#5f3820" stroke-width="1.600" stroke-linecap="round"/>
+ <rect x="8" y="86" width="104" height="9" rx="4.500" fill="#f3dfc2"/><path d="M12 93.500h96" stroke="#c9a57c" stroke-width="1.600" stroke-linecap="round"/>
+ <ellipse class="fire" cx="60" cy="88" rx="42" ry="10" fill="url(#halo)"/>
+ <g id="out"></g>
+</svg><div id="badge"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12l4 4 8-8"/></svg></div></div>
+<div id="status"></div><div id="queue"></div><div id="stock"></div><div id="products"></div><div id="order"></div><button id="main"></button></main>
+<script src="center.js"></script>
+<script>
+const $=s=>document.querySelector(s),body=document.body,small=matchMedia('(min-aspect-ratio:9/10)');
+const L={pt:{bread:'Pão',cornbread:'Pão de milho',cookie:'Bolacha',muffin:'Queque',wheat:'Trigo',corn:'Milho',egg:'Ovos',idle:'Forno livre',choose:'Escolhe o que cozer',ready:'Pronto',missing:'Faltam ingredientes',collect:'Recolher',sell:'Vender tudo',rest:'Vender o resto',give:'Entregar',no:'Recusar encomenda',wait:'À espera de um cliente',slot:'Mais um lugar na fila',oven:'Forno 10% mais rápido',pantry:'Despensa maior e mais rápida',lv:'Nv',level:'Nível',in:'em',fold:'Reduzir',lock:'Fixar posição',menu:'Definições'},
+en:{bread:'Bread',cornbread:'Corn bread',cookie:'Cookie',muffin:'Muffin',wheat:'Wheat',corn:'Corn',egg:'Eggs',idle:'Oven free',choose:'Choose what to bake',ready:'Ready',missing:'Missing ingredients',collect:'Collect',sell:'Sell all',rest:'Sell the rest',give:'Deliver',no:'Refuse order',wait:'Waiting for a customer',slot:'One more queue slot',oven:'Oven 10% faster',pantry:'Bigger, faster pantry',lv:'Lv',level:'Level',in:'in',fold:'Collapse',lock:'Lock position',menu:'Settings'},
+es:{bread:'Pan',cornbread:'Pan de maíz',cookie:'Galleta',muffin:'Magdalena',wheat:'Trigo',corn:'Maíz',egg:'Huevos',idle:'Horno libre',choose:'Elige qué hornear',ready:'Listo',missing:'Faltan ingredientes',collect:'Recoger',sell:'Vender todo',rest:'Vender el resto',give:'Entregar',no:'Rechazar pedido',wait:'Esperando a un cliente',slot:'Un hueco más en la cola',oven:'Horno 10% más rápido',pantry:'Despensa mayor y más rápida',lv:'Nv',level:'Nivel',in:'en',fold:'Reducir',lock:'Fijar posición',menu:'Ajustes'},
+fr:{bread:'Pain',cornbread:'Pain de maïs',cookie:'Biscuit',muffin:'Muffin',wheat:'Blé',corn:'Maïs',egg:'Œufs',idle:'Four libre',choose:'Que cuire ?',ready:'Prêt',missing:'Il manque des ingrédients',collect:'Récupérer',sell:'Tout vendre',rest:'Vendre le reste',give:'Livrer',no:'Refuser la commande',wait:'En attente d’un client',slot:'Une place de plus',oven:'Four 10 % plus rapide',pantry:'Réserve plus grande et rapide',lv:'Nv',level:'Niveau',in:'+',fold:'Réduire',lock:'Verrouiller',menu:'Réglages'}};
+// Desenhos originais, todos numa grelha de 24
+const A={
+ bread:'<path d="M2.500 14.500C2.500 9.500 6.500 6 12 6s9.500 3.500 9.500 8.500c0 2.500-1.600 4-4 4h-11c-2.400 0-4-1.500-4-4z" fill="#d88f47"/><path d="M4 16.500c.6 1.300 1.500 2 3 2h10c1.500 0 2.400-.7 3-2z" fill="#b06a2c"/><path d="M7.500 10l1.600 3.200M11.500 8.800l1.600 3.200M15.500 9.200l1.600 3.200" stroke="#fbe3b8" stroke-width="1.700" stroke-linecap="round"/>',
+ cornbread:'<path d="M3 11h18v5.500a2.500 2.500 0 0 1-2.500 2.500h-13A2.500 2.500 0 0 1 3 16.500z" fill="#f6c544"/><rect x="2.500" y="6" width="19" height="7" rx="3.200" fill="#cf8427"/><path d="M6.500 9h.01M11 8.300h.01M15.500 9.200h.01M18.500 8.500h.01" stroke="#ffe59a" stroke-width="1.700" stroke-linecap="round"/><path d="M7 16h.01M12 15.500h.01M16.500 16.300h.01" stroke="#d99a1f" stroke-width="1.700" stroke-linecap="round"/>',
+ cookie:'<circle cx="12" cy="12.500" r="8.500" fill="#b9793f"/><circle cx="12" cy="11.700" r="8.500" fill="#e2a862"/><path d="M8.500 8.500h.01M14 7.500h.01M16.500 12h.01M11.500 12h.01M8 14.500h.01M13.500 16h.01" stroke="#6b3a1e" stroke-width="2.600" stroke-linecap="round"/>',
+ muffin:'<path d="M5.500 12.500h13l-1.600 7a2 2 0 0 1-2 1.500H9.100a2 2 0 0 1-2-1.500z" fill="#c4623a"/><path d="M9.300 14.500l.6 5M12 14.500v5M14.700 14.500l-.6 5" stroke="#8f4024" stroke-width="1.300" stroke-linecap="round"/><path d="M12 3.500c3.500 0 5.500 2 6 4.300 1.700.3 2.700 1.400 2.700 2.800 0 1.700-1.300 2.900-3.200 2.900h-11c-1.900 0-3.200-1.200-3.200-2.900 0-1.400 1-2.500 2.700-2.800.5-2.300 2.500-4.300 6-4.300z" fill="#e9ae5a"/><path d="M9 8h.01M13 6.500h.01M15.500 9.500h.01M11 10.500h.01" stroke="#fff0c2" stroke-width="1.700" stroke-linecap="round"/>',
+ wheat:'<path d="M12 22V9" stroke="#c98f2c" stroke-width="1.800" stroke-linecap="round"/><g fill="#f2c14e"><ellipse cx="12" cy="4.500" rx="2" ry="3.200"/><ellipse cx="8.300" cy="8.500" rx="1.900" ry="3.200" transform="rotate(-32 8.300 8.500)"/><ellipse cx="15.700" cy="8.500" rx="1.900" ry="3.200" transform="rotate(32 15.700 8.500)"/><ellipse cx="8.300" cy="14" rx="1.900" ry="3.200" transform="rotate(-32 8.300 14)"/><ellipse cx="15.700" cy="14" rx="1.900" ry="3.200" transform="rotate(32 15.700 14)"/></g>',
+ corn:'<path d="M12 2c3 0 4.500 3.500 4.500 8.500S15 20 12 20s-4.500-4.500-4.500-9.500S9 2 12 2z" fill="#ffd34d"/><path d="M10.200 6h.01M13.800 6h.01M12 8.800h.01M10 11.500h.01M14 11.500h.01" stroke="#d99a1f" stroke-width="1.700" stroke-linecap="round"/><path d="M12 22c-5 0-7.500-4-7-10 4 1 6.500 4.500 7 10zM12 22c5 0 7.500-4 7-10-4 1-6.500 4.500-7 10z" fill="#6fae52"/>',
+ egg:'<path d="M12 3c4 0 7 6 7 10.500a7 7 0 0 1-14 0C5 9 8 3 12 3z" fill="#fbead0"/><path d="M8.300 12c.3-2.200 1.200-4 2.300-5" stroke="#fff" stroke-width="1.700" stroke-linecap="round"/>',
+ coin:'<circle cx="12" cy="12" r="10" fill="#e8992c"/><circle cx="12" cy="12" r="7.500" fill="#ffc95c"/><path d="M12 8.500v7" stroke="#c97b18" stroke-width="2.200" stroke-linecap="round"/>',
+ slot:'<rect x="3.500" y="3.500" width="17" height="17" rx="5" stroke="currentColor" stroke-width="2" stroke-dasharray="4 2.800"/><path d="M12 8.500v7M8.500 12h7" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"/>',
+ oven:'<path d="M2.500 20v-6.500a9.500 9.500 0 0 1 19 0V20z" fill="#ecc9a0"/><path d="M7 20v-5.500a5 5 0 0 1 10 0V20z" fill="#5a2415"/><path d="M12 11.500c2 2 3 3.300 3 5a3 3 0 0 1-6 0c0-1.700 1.500-2.500 3-5z" fill="#ff9a3c"/>',
+ pantry:'<rect x="6" y="2.500" width="12" height="4.500" rx="1.800" fill="#a56a41"/><rect x="4" y="6.500" width="16" height="15" rx="4" fill="#dfeef0"/><path d="M4 13h16v4.500a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="#f2c14e"/>',
+ no:'<path d="M7 7l10 10M17 7L7 17" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"/>',
+ client:'<circle cx="12" cy="12" r="11" fill="#f3dfc2"/><path d="M5 20.500c.6-4 3.300-6 7-6s6.400 2 7 6a11 11 0 0 1-14 0z" fill="#5f8f86"/><circle cx="12" cy="10.200" r="4.300" fill="#d99b6c"/><path d="M7.300 9.300C7.300 6.300 9.300 4.600 12 4.600s4.700 1.700 4.700 4.700c-1.600 0-3-.6-4-1.700-1.100 1.100-3 1.700-5.400 1.700z" fill="#7a4a2c"/>',
+ plus:'<path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.800" stroke-linecap="round"/>'};
+const art=k=>`<svg viewBox="0 0 24 24">${A[k]}</svg>`;
+let g,T=L.pt,news='',tip='',newsEnd,timer,beat=0,wasReady=null;
+// Só mexe na página quando o conteúdo muda, para o cartão não estar sempre a redesenhar
+const old=new Map(),put=(el,v)=>{if(old.get(el)!==v){old.set(el,v);el.innerHTML=v}};
+const pad=n=>String(n).padStart(2,'0');
+function clock(ms){const s=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s/60)%60;return h?`${h}:${pad(m)}:${pad(s%60)}`:`${m}:${pad(s%60)}`}
+function rough(ms){const s=Math.max(1,Math.ceil(ms/1000));if(s<60)return s+' s';const m=Math.ceil(s/60);return m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+m%60:'')}
+const span=ms=>{const s=Math.round(ms/1000);return s<60?s+' s':s%60?clock(ms):s/60+' min'};
+// Tempo até haver ingredientes para um produto
+const waitFor=(p,now)=>Math.max(0,...Object.entries(g.info.products[p].needs).map(([k,n])=>{const x=g.s.stock[k];return x.n>=n?0:x.t+(n-x.n)*g.info.ingredients[k].every-now}));
+// Compacta sem ingredientes: o que falta e quanto demora a chegar
+function lack(now){const p=[...g.s.recipes].sort((a,b)=>waitFor(a,now)-waitFor(b,now))[0];
+ return Object.entries(g.info.products[p].needs).filter(([k,n])=>g.s.stock[k].n<n).map(([k])=>art(k)).join('')+`<span class="miss">${rough(waitFor(p,now))}</span>`}
+function draw(){const {s,info}=g,now=Date.now(),P=Object.keys(info.products),done=s.queue.filter(q=>q.end<=now),cur=s.queue.find(q=>q.end>now),full=s.queue.length>=s.slots;
+ const left=cur&&cur.end-now,part=cur?Math.min(1,Math.max(0,1-left/(cur.end-cur.start))):0;
+ body.classList.toggle('baking',!!cur);body.classList.toggle('ready',!!done.length);
+ $('#ring').style.setProperty('--v',cur?Math.round(part*200)/2:0);
+ put($('#in'),cur?`<g transform="translate(46.500 63) scale(1.120)">${A[cur.p]}</g>`:'');
+ if(done.length)put($('#out'),`<g transform="translate(${cur?7:43} 67) scale(1.420)">${A[done[0].p]}</g>`);
+ const broke=!cur&&!done.length&&!full&&s.recipes.every(p=>waitFor(p,now)>0);
+ put($('#status'),news?`<span style="color:var(--amber)">${small.matches?news.split(' · ')[0]:news}</span>`:tip&&!small.matches?tip:small.matches?(done.length?T.ready:cur?rough(left):broke?lack(now):T.idle)
+  :done.length?T.ready+' · '+T[done[0].p]+(done.length>1?' +'+(done.length-1):''):cur?T[cur.p]+' · '+clock(left):broke?T.missing:T.choose);
+ if(small.matches)return;
+ put($('#level'),`<span>${g.level.n}</span>`);$('#level').style.setProperty('--v',Math.floor(100*g.level.xp/g.level.need));$('#level').title=`${T.level} ${g.level.n} · ${g.level.xp}/${g.level.need} XP`;
+ put($('#coins'),art('coin')+`<span>${s.coins}</span>`);
+ const slots=[];for(let i=0;i<s.slots;i++){const q=s.queue[i];slots.push(!q?'<div class="slot empty"></div>':q.end<=now?`<button class="slot done" data-op="collect" title="${T.collect}">${art(q.p)}</button>`:`<div class="slot${q===cur?'':' wait'}" title="${T[q.p]}">${art(q.p)}${q===cur?'<i></i>':''}</div>`)}
+ const buy=(op,k,price,lv=1)=>{const low=g.level.n<lv,part=low?0:Math.min(100,Math.floor(100*s.coins/price));
+  slots.push(`<button class="buy${part<100?'':' can'}" ${part<100?'':`data-op="${op}" data-p="${k}"`} data-tip="${T[k]}"><i style="width:${part}%"></i>${art(k)}<span>${low?T.lv+' '+lv:art('coin')+price}</span></button>`)};
+ if(s.slots<info.slot.max)buy('slot','slot',info.slot.price);
+ for(const [k,u] of Object.entries(info.upgrades))buy('upgrade',k,u.price,u.level);
+ put($('#queue'),slots.join(''));const bar=$('#queue .slot>i');if(bar)bar.style.transform=`scaleX(${part.toFixed(3)})`;
+ put($('#stock'),Object.keys(info.ingredients).map(k=>`<div title="${T[k]} · ${s.stock[k].n}/${info.ingredients[k].max}">${art(k)}<span class="n">${s.stock[k].n}</span></div>`).join(''));
+ put($('#products'),P.map(p=>{const x=info.products[p],w=waitFor(p,now);
+  if(!s.recipes.includes(p)){const low=g.level.n<x.level,next=!low&&p===P.find(k=>!s.recipes.includes(k)),part=next?Math.min(100,Math.floor(100*s.coins/x.unlock)):0;
+   return `<button class="product locked" data-op="learn" data-p="${p}" ${part<100?'disabled':''}><i style="width:${part}%"></i><b>${T[p]}</b><div class="row"><span class="all">${art(p)}</span><span class="needs">${low?T.level+' '+x.level:art('coin')+x.unlock}</span></div></button>`}
+  return `<button class="product" data-op="bake" data-p="${p}" ${w>0||full?'disabled':''}><b>${T[p]}</b><div class="row"><span class="all">${Object.entries(x.needs).filter(([k,n])=>!w||s.stock[k].n<n).map(([k,n])=>`<span class="needs" title="${T[k]} · ${n}">${art(k).repeat(w>0?1:n)}</span>`).join('')}</span><span class="${w>0?'miss':''}">${w>0?T.in+' '+rough(w):span(x.time)}</span></div></button>`}).join(''));
+ const O=s.order,can=O&&Object.keys(O).every(p=>s.tray[p]>=O[p]);$('#order').classList.toggle('none',!O);
+ put($('#order'),!O?T.wait:art('client')+`<div class="want">${Object.keys(O).map(p=>`<span class="${s.tray[p]>=O[p]?'ok':''}" title="${T[p]}">${art(p)}${Math.min(s.tray[p],O[p])}/${O[p]}</span>`).join('')}</div><button class="give" data-op="deliver" title="+${g.pay.xp} XP" ${can?'':'disabled'}><b>${T.give}</b><span>${art('coin')}${g.pay.coins}</span></button><button class="no" data-op="refuse" title="${T.no}">${art('no')}</button>`);
+ const extra=p=>Math.max(0,s.tray[p]-(O?.[p]||0)),tray=P.filter(extra),sum=tray.reduce((t,p)=>t+extra(p)*info.products[p].price,0),m=$('#main');
+ m.dataset.op=done.length?'collect':'sell';m.disabled=!done.length&&!sum;
+ put(m,done.length?`<span>${T.collect}</span>`:`<span>${sum&&P.some(p=>s.tray[p]>extra(p))?T.rest:T.sell}</span>`+(sum?(tray.length<3?tray.map(p=>`<span class="g">${art(p)}${extra(p)}</span>`).join(''):'')+`<span class="g">${art('coin')}${sum}</span>`:''))}
+// Animações curtas com pausa entre elas: o cartão só desenha quando há algo a mexer
+const calm=()=>!g.fx||matchMedia('(prefers-reduced-motion:reduce)').matches;
+function puff(){if(calm())return;
+ document.querySelectorAll('.steam path').forEach((e,i)=>e.animate([{opacity:0,transform:'translateY(5px)'},{opacity:.7,offset:.35},{opacity:0,transform:'translateY(-7px)'}],{duration:2200,delay:i*260,easing:'ease-out'}));
+ document.querySelectorAll('.fire').forEach(e=>e.animate([{opacity:.85},{opacity:1,offset:.3},{opacity:.7,offset:.6},{opacity:.85}],{duration:2400,easing:'ease-in-out'}))}
+const bounce=()=>calm()||$('#out').animate([{transform:'none'},{transform:'translateY(-9px) scale(.97,1.05)',offset:.3},{transform:'translateY(0) scale(1.07,.92)',offset:.55},{transform:'translateY(-3px)',offset:.75},{transform:'none'}],{duration:750,easing:'ease-out'});
+function chime(){const a=new AudioContext(),t=a.currentTime;[[659,0],[880,.13]].forEach(([f,d])=>{const o=a.createOscillator(),v=a.createGain();o.frequency.value=f;v.gain.setValueAtTime(0,t+d);v.gain.linearRampToValueAtTime(.07,t+d+.02);v.gain.exponentialRampToValueAtTime(.0005,t+d+.6);o.connect(v).connect(a.destination);o.start(t+d);o.stop(t+d+.65)});setTimeout(()=>a.close(),1000)}
+// Acorda a cada segundo só enquanto coze; parado, só quando chega um ingrediente (e apenas na vista aberta)
+function plan(){clearTimeout(timer);if(document.hidden||!g.shown)return;const {s,info}=g,now=Date.now();
+ if(s.queue.some(q=>q.end>now)){const left=s.queue.find(q=>q.end>now).end-now;timer=setTimeout(tick,left%1000||1000);return}
+ const next=Object.keys(info.ingredients).filter(k=>s.stock[k].n<info.ingredients[k].max).map(k=>s.stock[k].t+info.ingredients[k].every-now);
+ if(!s.order)next.push(s.orderAt-now);
+ if(next.length)timer=setTimeout(()=>act('sync'),Math.min(3e4,Math.max(250,...[Math.min(...next)]))) }
+function show(){const now=Date.now(),n=g.s.queue.filter(q=>q.end<=now).length;draw();
+ if(wasReady!==null&&n>wasReady){bounce();if(g.sound)chime()}wasReady=n;plan()}
+function tick(){const now=Date.now(),s=g.s;if(s.queue.some(q=>q.end>now)&&beat++%20===0)puff();
+ const due=Object.keys(s.stock).some(k=>s.stock[k].n<g.info.ingredients[k].max&&s.stock[k].t+g.info.ingredients[k].every<=now)||!s.order&&s.orderAt<=now;due?act('sync'):show()}
+async function act(op,arg){const r=await api.bakery(op,arg),up=(op==='collect'||op==='deliver')&&r.done&&r.level.n>g.level.n;g=r;T=L[r.lang]||L.pt;
+ if(up){news=`${T.level} ${r.level.n}! · +${r.level.n*r.reward}`;clearTimeout(newsEnd);newsEnd=setTimeout(()=>{news='';draw()},3500);if(!calm())$('#level').animate([{transform:'none'},{transform:'scale(1.3)'},{transform:'none'}],{duration:450,easing:'ease-out'})}
+ document.documentElement.lang=r.lang;
+ $('#fast').hidden=!r.fast;$('#fast').textContent='teste';for(const k of ['fold','lock','menu'])$('#'+k).title=T[k];
+ if((op==='upgrade'||op==='slot')&&r.done){tip='';news=T[op==='slot'?op:arg];clearTimeout(newsEnd);newsEnd=setTimeout(()=>{news='';draw()},2500)}
+ if(op==='bake'&&r.done)beat=0;show();
+ if((op==='sell'||op==='deliver')&&r.done&&!calm())$('#coins').animate([{transform:'none'},{transform:'scale(1.18)'},{transform:'none'}],{duration:320,easing:'ease-out'})}
+const isReady=()=>g&&g.s.queue.some(q=>q.end<=Date.now());
+$('main').onclick=e=>{const b=e.target.closest('[data-op]');if(b){if(!b.disabled)act(b.dataset.op,b.dataset.p);return}
+ if(e.target.closest('header'))return;
+ if(e.target.closest('#oven')||small.matches){if(isReady())act('collect');else if(small.matches)api.bakeryView(true)}};
+// Ao passar o rato por uma melhoria, a linha do estado explica o que faz
+const hint=v=>{if(v!==tip&&g){tip=v;draw()}};$('main').onmouseover=e=>hint(e.target.closest('[data-tip]')?.dataset.tip||'');$('main').onmouseleave=()=>hint('');
+$('#fold').onclick=()=>api.bakeryView(false);small.onchange=()=>g&&act('sync');
+const setLocked=v=>{body.classList.toggle('locked',v);$('#shackle').setAttribute('d',v?'M8 11V8a4 4 0 0 1 8 0v3':'M8 11V8a4 4 0 0 1 8-1')};
+api.locked().then(setLocked);api.onLock(setLocked);$('#lock').onclick=()=>api.toggleLock();$('#menu').onclick=()=>api.menu();
+document.onvisibilitychange=()=>document.hidden?clearTimeout(timer):act('sync');api.onShown(()=>act('sync'));act('sync');
+</script>

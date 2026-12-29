@@ -9,7 +9,12 @@ h1,#cat{font-weight:600!important;font-size:max(12px,6vmin)!important}
 header :is(#lock,#menu){flex:none;width:9vmin!important;height:9vmin!important;border-radius:50%}
 header :is(#lock,#menu)>svg{width:5.6vmin;height:5.6vmin}#menu>svg{stroke-width:3}
 .a:is(#prev,#next){top:0;bottom:0;margin:auto 0!important;width:12vmin;height:12vmin;border-radius:50%}
-.a>svg{width:6vmin;height:6vmin}.a>svg.timer{width:12vmin;height:12vmin}
+.a>svg{width:6vmin;height:6vmin}
+/* Rodinha das setas (arrows.js): enche enquanto o rato está em cima */
+:is(#prev,#next)>svg.timer{width:12vmin;height:12vmin;transform:rotate(-90deg)}footer>:is(#prev,#next)>svg.timer{width:10vmin;height:10vmin}
+.timer circle{fill:none;stroke:var(--c);stroke-width:2.5;stroke-dasharray:101;stroke-dashoffset:101}
+:is(#prev,#next):hover .timer circle{animation:hold var(--hold,.6s) linear infinite}
+@keyframes hold{to{stroke-dashoffset:0}}
 #cover .note{width:17vmin;height:17vmin;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 /* Números e letras: centrados pela altura real do algarismo, não pela caixa do tipo de letra */
 .hero>span,.s b>span,.q b{display:block;line-height:1;text-box:trim-both cap alphabetic}

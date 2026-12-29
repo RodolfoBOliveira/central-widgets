@@ -30,7 +30,7 @@ footer i:hover::after{width:4.8vmin;background:color-mix(in srgb,var(--d) 75%,tr
 </style><link rel="stylesheet" href="widget.css">
 <main><header><h1 id="h"></h1><button id="lock"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="3"/><path id="shackle"/></svg></button><button id="menu">⋯</button></header>
 <div id="view"><div id="track"></div></div><footer></footer><button class="a" id="prev">‹</button><button class="a" id="next">›</button></main>
-<script src="center.js"></script><script src="weather.js"></script>
+<script src="center.js"></script><script src="arrows.js"></script><script src="weather.js"></script>
 <script>
 const $=s=>document.querySelector(s);
 const L={pt:{agenda:'Agenda',pc:'O meu PC',lab:'Home lab',free:'Jogos grátis',weather:'Tempo',empty:'Carrega em ⋯ para adicionar',today:'hoje',err:'Sem ligação',net:'Rede',free_:'livres'},
@@ -39,7 +39,7 @@ es:{agenda:'Agenda',pc:'Mi PC',lab:'Home lab',free:'Juegos gratis',weather:'Tiem
 fr:{agenda:'Agenda',pc:'Mon PC',lab:'Home lab',free:'Jeux gratuits',weather:'Météo',empty:'Touchez ⋯ pour ajouter',today:'aujourd’hui',err:'Hors ligne',net:'Réseau',free_:'libres'}};
 const svg=p=>`<svg viewBox="0 0 24 24">${p}</svg>`;
 const ok=svg('<path d="M5 12l5 5 9-10"/>'),bad=svg('<path d="M6 6l12 12M18 6L6 18"/>');
-let o={},items=[],i=0,last=0,kind,busy=false,timer;
+let o={},items=[],i=0,last=0,kind,busy=false;
 function go(n){if(!items.length)return;i=(n+items.length)%items.length;$('#track').style.transform=`translateX(${-100*i}%)`;$('main').style.setProperty('--c',items[i].color);if(kind==='weather')Sky.show(items[i].sky,items[i].wind||0,o.fx!==false);
  document.querySelectorAll('.s').forEach((e,k)=>e.classList.toggle('on',k===i));document.querySelectorAll('footer i').forEach((e,k)=>e.classList.toggle('on',k===i))}
 const SP={pt:['Clica para testar','A testar…','testar','Ativa no menu ⋯'],en:['Click to test','Testing…','test','Enable in ⋯'],es:['Clic para medir','Midiendo…','medir','Actívalo en ⋯'],fr:['Cliquer pour tester','Test en cours…','tester','Activer via ⋯']};
@@ -78,8 +78,7 @@ async function load(){if(document.hidden||busy)return;busy=true;const r=await ap
  if(kind==='agenda')items=items.slice(0,o.max||8);
  if(!items.length&&kind==='free')items=[{color:'#8b7bff',icon:svg('<path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="9"/>'),t:{pt:'Sem oferta neste momento',en:'No free game right now',es:'No hay juego gratis ahora',fr:'Aucun jeu offert'}[r.lang]||'—'}];
  if(!items.length)items=[{color:'#8b7bff',icon:svg('<path d="M12 5v14M5 12h14"/>'),t:T.empty,menu:true}];draw()}
-for(const [id,step] of [['prev',-1],['next',1]]){const b=$('#'+id);let t0=0;const stop=()=>clearInterval(timer);
- const start=()=>{stop();timer=setInterval(()=>{t0=Date.now();go(i+step)},600)};b.onmouseenter=start;b.onmouseleave=stop;b.onclick=()=>{if(Date.now()-t0>300)go(i+step);start()}}
+arrows(step=>go(i+step));
 const setLocked=v=>{document.body.classList.toggle('locked',v);$('#shackle').setAttribute('d',v?'M8 11V8a4 4 0 0 1 8 0v3':'M8 11V8a4 4 0 0 1 8-1')};
 api.locked().then(setLocked);api.onLock(setLocked);$('#lock').onclick=()=>api.toggleLock();$('#menu').onclick=()=>api.menu();
 load();document.onvisibilitychange=load;

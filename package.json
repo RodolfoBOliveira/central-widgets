@@ -7,8 +7,9 @@
   "main": "src/main.js",
   "scripts": {
     "start": "electron .",
+    "bakery:fast": "electron . --bakery-fast",
     "check": "node test/check.js",
-    "test": "npm run check && python test/centering.py",
+    "test": "npm run check && node test/bakery.js && python test/centering.py",
     "package": "electron-packager . \"Central Widgets\" --platform=win32 --arch=x64 --asar --out=dist --overwrite --prune=true --ignore=\"^/(dist|test|build|\\.[^/]*|[^/]*\\.md)($|/)\"",
     "installer": "npm run package && node build/installer.js"
   },

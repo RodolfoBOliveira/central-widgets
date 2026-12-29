@@ -17,11 +17,7 @@ button:focus-visible{outline:2px solid #fff}
 .s b{display:grid;place-items:center;font-size:24vmin}
 .s:hover img,.s:hover b{transform:translateY(-2vmin) scale(1.1)}
 .a{position:absolute;top:50%;width:12vmin;height:12vmin;margin-top:-6vmin;z-index:2;display:grid;place-items:center}
-.timer{transform:rotate(-90deg)}
-.a circle{fill:none;stroke:var(--c);stroke-width:2.5;stroke-dasharray:101;stroke-dashoffset:101}
 .a:hover{background:#ffffff1f;border-radius:50%}
-.a:hover circle{animation:fill .6s linear infinite}
-@keyframes fill{to{stroke-dashoffset:0}}
 #prev{left:2vmin}#next{right:2vmin}
 footer{display:flex;justify-content:center;padding:0 0 2vmin;z-index:1}
 footer i{-webkit-app-region:no-drag;cursor:pointer;display:grid;place-items:center;min-width:4.4vmin;height:8vmin;padding:0 1vmin}
@@ -41,26 +37,20 @@ header{align-items:center;padding-top:2vmin}
 <main><header><button id="lock" title="Fixar"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path id="shackle"/></svg></button><button id="menu" title="Opções">⋯</button></header>
 <div id="view"><div id="track"></div></div><footer></footer>
 <button class="a" id="prev" title="Anterior"></button><button class="a" id="next" title="Seguinte"></button></main>
-<script src="center.js"></script>
+<script src="center.js"></script><script src="arrows.js"></script>
 <script>
-const $=s=>document.querySelector(s);let items=[],i=0,timer,locked=false;
-function setLocked(v){locked=v;clearInterval(timer);document.body.classList.toggle('locked',v);
+const $=s=>document.querySelector(s);let items=[],i=0,locked=false;
+function setLocked(v){locked=v;document.body.classList.toggle('locked',v);
  $('#shackle').setAttribute('d',v?'M8 11V8a4 4 0 0 1 8 0v3':'M8 11V8a4 4 0 0 1 8-1');$('#lock').title=v?'Desafixar':'Fixar'}
 api.locked().then(setLocked);
 api.state().then(s=>{const t={pt:['Opções','Anterior','Seguinte','Nada para mostrar'],en:['Options','Previous','Next','Nothing to show'],es:['Opciones','Anterior','Siguiente','Nada que mostrar'],fr:['Options','Précédent','Suivant','Rien à afficher']}[s.lang];
  $('#menu').title=t[0];$('#prev').title=t[1];$('#next').title=t[2];document.documentElement.lang=s.lang;document.body.dataset.empty=t[3];const e=$('#track > div');if(e)e.textContent=t[3]});
 api.onLock(setLocked);$('#lock').onclick=()=>api.toggleLock();
-for(const id of ['prev','next'])$('#'+id).insertAdjacentHTML('afterbegin','<svg class="timer" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16"/></svg>');
 function go(n){if(!items.length)return;i=(n+items.length)%items.length;
  $('#track').style.transform=`translateX(${-100*i}%)`;$('main').style.setProperty('--c',items[i].color);
  document.querySelectorAll('.s').forEach((e,k)=>{e.classList.toggle('on',k===i);e.tabIndex=k===i?0:-1});
  document.querySelectorAll('footer i').forEach((e,k)=>e.classList.toggle('on',k===i))}
-for(const [id,step] of [['prev',-1],['next',1]]){const b=$('#'+id);let last=0;
- const stop=()=>clearInterval(timer);
- const start=()=>{stop();b.querySelector('circle').getAnimations().forEach(a=>a.currentTime=0);
-  timer=setInterval(()=>{last=Date.now();go(i+step)},600)};
- b.onmouseenter=start;b.onmouseleave=stop;
- b.onclick=()=>{if(Date.now()-last>300)go(i+step);if(b.matches(':hover'))start()}}
+arrows(step=>go(i+step));
 onkeydown=e=>{if(e.key==='ArrowLeft')go(i-1);if(e.key==='ArrowRight')go(i+1)};
 $('#menu').onclick=()=>api.menu();
 api.list().then(l=>{items=l;

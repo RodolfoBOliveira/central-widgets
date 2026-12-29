@@ -27,7 +27,7 @@ footer{z-index:3}footer button{display:grid;place-items:center;padding:0;backgro
 <header><span id="cat">…</span><button id="lock"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="3"/><path id="shackle"/></svg></button><button id="menu">⋯</button></header>
 <button id="story"><span id="title"></span><span id="meta"></span><span id="sum"></span></button>
 <footer><button id="prev"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span id="count"></span><button id="next"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></footer></main>
-<script src="center.js"></script>
+<script src="center.js"></script><script src="arrows.js"></script>
 <script>
 const $=s=>document.querySelector(s);let items=[],i=0,auto=false,timer;
 const setLocked=v=>{document.body.classList.toggle('locked',v);$('#shackle').setAttribute('d',v?'M8 11V8a4 4 0 0 1 8 0v3':'M8 11V8a4 4 0 0 1 8-1')};
@@ -55,7 +55,9 @@ function show(n){if(!items.length)return;i=(n+items.length)%items.length;const a
  $('#meta').textContent=a.source+(a.date?' · '+(h<1?tr('now'):h<24?h+' h':Math.round(h/24)+' '+tr('d')):'');
  $('#img').style.backgroundImage=a.img?`url(${JSON.stringify(a.img)})`:`radial-gradient(circle at 70% 20%,${a.color}66,transparent 65%)`;
  $('#count').textContent=(i+1)+' / '+items.length;clearTimeout(timer);if(auto&&!$('main').matches(':hover'))timer=setTimeout(()=>show(i+1),15000)}
-$('#prev').onclick=()=>show(i-1);$('#next').onclick=()=>show(i+1);$('#story').onclick=()=>items[i]&&api.article(items[i].link);
+// tempo para ler cada notícia com o rato em cima de uma seta
+const READ=8000;arrows(step=>show(i+step),READ);
+$('#story').onclick=()=>items[i]&&api.article(items[i].link);
 $('main').onmouseenter=()=>clearTimeout(timer);$('main').onmouseleave=()=>show(i);
 async function load(){li=LI[(await api.state()).lang]||0;const r=await api.news();auto=r.auto;
  const all=r.feeds.flatMap(parse).filter(a=>a.t&&a.link&&!r.block.some(w=>(a.t+' '+a.sum).toLowerCase().includes(w))).sort((a,b)=>b.date-a.date);

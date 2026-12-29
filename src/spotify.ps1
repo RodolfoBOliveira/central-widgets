@@ -28,10 +28,32 @@ public static class SpotifyVolume{
  }
 }
 "@
+# Ecrã inteiro: a janela ativa ocupa exatamente um monitor. Devolve esse monitor em píxeis, ou nada
+Add-Type -TypeDefinition @"
+using System;using System.Text;using System.Runtime.InteropServices;
+public static class FullScreen{
+ struct R{public int L,T,R_,B;}struct MI{public int size;public R mon,work;public uint flags;}
+ [DllImport("user32.dll")]static extern IntPtr SetThreadDpiAwarenessContext(IntPtr c);
+ [DllImport("user32.dll")]static extern IntPtr GetForegroundWindow();
+ [DllImport("user32.dll")]static extern bool GetWindowRect(IntPtr h,out R r);
+ [DllImport("user32.dll")]static extern IntPtr MonitorFromWindow(IntPtr h,uint f);
+ [DllImport("user32.dll")]static extern bool GetMonitorInfoW(IntPtr m,ref MI i);
+ [DllImport("user32.dll",CharSet=CharSet.Unicode)]static extern int GetClassNameW(IntPtr h,StringBuilder s,int n);
+ public static string Get(){
+  SetThreadDpiAwarenessContext((IntPtr)(-4));IntPtr h=GetForegroundWindow();R r;if(h==IntPtr.Zero||!GetWindowRect(h,out r))return "";
+  StringBuilder c=new StringBuilder(80);GetClassNameW(h,c,80);
+  if(Array.IndexOf(new[]{"Progman","WorkerW","Windows.UI.Core.CoreWindow","XamlExplorerHostIslandWindow","ForegroundStaging"},c.ToString())>=0)return "";
+  MI i=new MI();i.size=Marshal.SizeOf(typeof(MI));if(!GetMonitorInfoW(MonitorFromWindow(h,2),ref i))return "";R m=i.mon;
+  return r.L==m.L&&r.T==m.T&&r.R_==m.R_&&r.B==m.B?m.L+","+m.T+","+(m.R_-m.L)+","+(m.B-m.T):"";
+ }
+}
+"@
+$full=''
 $mgr=Await ($M::RequestAsync()) $M
 $in=New-Object IO.StreamReader([Console]::OpenStandardInput())
 $line=$in.ReadLineAsync();$key='';$art=''
 while($true){
+ try{$f=[FullScreen]::Get();if($f -ne $full){$full=$f;[Console]::WriteLine('{"full":"'+$f+'"}')}}catch{}
  try{
   $s=$mgr.GetSessions() | Where-Object {$_.SourceAppUserModelId -like '*Spotify*'} | Select-Object -First 1
   if($line.IsCompleted){
